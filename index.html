@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>像素日记 · 每天一幅小风景</title>
+  <meta name="description" content="每天选个心情、天气，点几下放上小树小屋，生成一幅独一无二的会动的像素风景画，可导出图片。无需登录，离线可用。">
+  <meta name="theme-color" content="#ffe9f3">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="像素日记">
+  <script>
+    try { const t = (JSON.parse(localStorage.getItem("xiangsu:v1") || "{}").set || {}).theme || "auto";
+      document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/today" aria-label="像素日记 今天">
+      <img src="icons/icon.svg" alt="" width="34" height="34">
+      <b>像素日记</b>
+    </a>
+    <nav class="tabs" aria-label="主导航">
+      <a href="#/today" data-tab="today">今天</a>
+      <a href="#/cal" data-tab="cal">日历</a>
+      <a href="#/me" data-tab="me">我的</a>
+    </nav>
+    <button class="pbtn icon" id="installBtn" hidden aria-label="安装到桌面" title="安装到桌面">⤓</button>
+    <button class="pbtn icon" id="themeBtn" aria-label="切换主题" title="切换主题">◐</button>
+  </header>
+
+  <main id="main">
+    <!-- 今天 / 某一天 -->
+    <section class="view" id="view-today" aria-label="画画">
+      <div class="paint-col">
+        <div class="day-head">
+          <button class="pbtn icon" id="prevDay" aria-label="前一天">‹</button>
+          <div class="day-title"><b id="dayTitle"></b><small class="sub" id="daySub"></small></div>
+          <button class="pbtn icon" id="nextDay" aria-label="后一天">›</button>
+        </div>
+        <div class="frame">
+          <canvas id="art" width="160" height="100" role="img" aria-label="今天的像素画"></canvas>
+          <div class="hint" id="hint"></div>
+        </div>
+        <div class="tools card">
+          <div class="stickers" id="stickers" role="group" aria-label="贴纸"></div>
+          <div class="tool-row">
+            <button class="pbtn" id="eraseBtn" aria-pressed="false">🧽 橡皮</button>
+            <button class="pbtn" id="undoBtn">↶ 撤销</button>
+            <button class="pbtn" id="clearBtn">清空贴纸</button>
+            <button class="pbtn" id="shuffleBtn" title="同样的心情天气，换一幅地形">🎲 换一换</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-col">
+        <div class="card" id="moodCard">
+          <h2>今天心情 <span class="need" id="needMood">先选一个吧</span></h2>
+          <div class="chips" id="moods" role="radiogroup" aria-label="心情"></div>
+        </div>
+        <div class="card">
+          <h2>时段</h2><div class="chips" id="times" role="radiogroup" aria-label="时段"></div>
+          <h2>天气</h2><div class="chips" id="weathers" role="radiogroup" aria-label="天气"></div>
+          <h2>场景</h2><div class="chips" id="scenes" role="radiogroup" aria-label="场景"></div>
+        </div>
+        <div class="card">
+          <h2>一句话 <span class="count" id="noteCount">0/40</span></h2>
+          <input id="note" class="input" maxlength="40" placeholder="今天发生了什么？" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="card export">
+          <button class="pbtn primary" id="cardBtn">🖼 生成日记卡</button>
+          <button class="pbtn" id="pngBtn">⬇ 保存画作</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 日历 -->
+    <section class="view" id="view-cal" aria-label="日历" hidden>
+      <div class="card">
+        <div class="cal-head">
+          <button class="pbtn icon" id="prevMonth" aria-label="上个月">‹</button>
+          <h2 id="monthTitle"></h2>
+          <button class="pbtn icon" id="nextMonth" aria-label="下个月">›</button>
+        </div>
+        <div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal" id="cal"></div>
+        <p class="muted" id="monthSum"></p>
+      </div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="view" id="view-me" aria-label="我的" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <h2>心情分布</h2>
+        <div id="moodBars"></div>
+      </div>
+      <div class="card">
+        <div class="cal-head">
+          <button class="pbtn icon" id="prevYear" aria-label="上一年">‹</button>
+          <h2 id="yearTitle"></h2>
+          <button class="pbtn icon" id="nextYear" aria-label="下一年">›</button>
+        </div>
+        <div class="year" id="year"></div>
+        <div class="legend" id="legend"></div>
+        <button class="pbtn" id="yearPng">⬇ 导出年度像素图</button>
+      </div>
+      <div class="card">
+        <h2>设置</h2>
+        <div class="set"><span>主题</span><div class="seg" id="themeSeg"><button data-th="auto">跟随系统</button><button data-th="light">浅色</button><button data-th="dark">深色</button></div></div>
+        <label class="set"><span>画面动画</span><input type="checkbox" id="animToggle" class="sw"></label>
+        <div class="tool-row">
+          <button class="pbtn" id="exportBtn">备份导出</button>
+          <button class="pbtn" id="importBtn">导入备份</button>
+          <button class="pbtn danger" id="wipeBtn">清空全部</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="muted small">所有日记只保存在这台设备的浏览器里，不会上传。换手机前记得备份导出。</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="cardDlg" class="dlg" aria-label="日记卡预览">
+    <img id="cardImg" alt="日记卡预览">
+    <div class="tool-row">
+      <button class="pbtn" id="cardClose">关闭</button>
+      <button class="pbtn primary" id="cardSave">保存 / 分享</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom-tabs" aria-label="底部导航">
+    <a href="#/today" data-tab="today"><span>🎨</span>今天</a>
+    <a href="#/cal" data-tab="cal"><span>📅</span>日历</a>
+    <a href="#/me" data-tab="me"><span>👤</span>我的</a>
+  </nav>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

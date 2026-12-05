@@ -1,0 +1,22 @@
+{
+  "name": "像素日记 · 每天一幅小风景",
+  "short_name": "像素日记",
+  "description": "每天点几下，生成一幅独一无二的会动的像素风景画。",
+  "lang": "zh-CN",
+  "start_url": "./#/today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1033",
+  "theme_color": "#7c6cff",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "日历", "url": "./#/cal", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "年度心情", "url": "./#/me", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
